@@ -1,71 +1,66 @@
-# React + TypeScript + Vite
+﻿# TaskFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web para organizar tarefas pessoais. O TaskFlow permite criar uma conta local, entrar, adicionar tarefas com título e descrição, filtrar tarefas ativas ou concluídas, marcar tarefas como concluídas e removê-las.
 
-Currently, two official plugins are available:
+## Para que serve
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+O projeto oferece uma interface simples para acompanhar atividades em um único lugar. É composto por uma aplicação frontend feita com React, TypeScript e Vite.
 
-## Expanding the ESLint configuration
+## Sobre a API
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Este repositório **não possui uma API backend** nem se conecta a um servidor. A autenticação e o método `apiFetch` são simulados no navegador usando `localStorage`.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+O `AuthContext` implementa estas operações locais:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Cadastro:** armazena nome, e-mail e senha no navegador e inicia a sessão.
+- **Login:** compara e-mail e senha com os dados armazenados localmente.
+- **Logout:** remove a sessão atual.
+- **Tarefas via `apiFetch`:** reconhece caminhos `/api/tasks` para listar (`GET`), criar (`POST`) e excluir por identificador (`DELETE`) tarefas armazenadas localmente.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Essas rotas são apenas uma camada de compatibilidade simulada: não fazem requisições HTTP a um backend. Os dados ficam no navegador e não são compartilhados entre dispositivos. As senhas também são armazenadas sem hash, portanto essa implementação é somente para demonstração e desenvolvimento; não deve ser usada como autenticação de produção.
+
+Além disso, a tela principal de tarefas (`MainTarefas`) mantém as tarefas no estado da página e, no momento, não chama `apiFetch`. Assim, as tarefas criadas nessa tela não são persistidas após recarregar ou sair da página.
+
+## Tecnologias
+
+- React 19
+- TypeScript
+- Vite
+- React Router
+- Tailwind CSS
+
+## Requisitos
+
+- Node.js e npm instalados
+
+## Executar localmente
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+O Vite exibirá no terminal o endereço local para abrir no navegador.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts disponíveis
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run build` | Verifica os tipos TypeScript e gera a versão de produção em `dist/`. |
+| `npm run preview` | Serve localmente a versão gerada para pré-visualização. |
+| `npm run lint` | Executa o ESLint. |
 
-Nota: Se você encontrar o erro "Failed to load native binding" relacionado ao pacote `@swc/core` (comum em algumas instalações no Windows ou ambientes sincronizados como OneDrive), uma correção simples é usar `@vitejs/plugin-react` em vez de `@vitejs/plugin-react-swc` no `vite.config.ts` e atualizar `package.json` para corresponder. Isso evita o carregamento de bindings nativos do SWC e deve resolver a falha de build.
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estrutura principal
+
+```text
+src/
+  components/   Componentes reutilizáveis, incluindo proteção de rotas
+  contexts/     Estado de autenticação e simulação local de API
+  pages/        Telas inicial, login, cadastro e tarefas
+  routes/       Definição das rotas da aplicação
 ```
+
+## Evolução da API
+
+Para usar o TaskFlow com vários usuários e persistência real, será necessário criar um backend que implemente autenticação segura e operações de tarefas, substituir o armazenamento em `localStorage` por requisições HTTP e conectar a tela principal às operações de leitura e gravação.
